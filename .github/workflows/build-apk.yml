@@ -1,6 +1,7 @@
 name: Build APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -23,8 +24,29 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      - name: Restore Pebble signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PEBBLE_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" ]]; then
+            echo "::error::Set the PEBBLE_DEBUG_KEYSTORE_BASE64 repository secret and rerun the workflow."
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$RUNNER_TEMP/pebble-android"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pebble-android/debug.keystore"
+
       - name: Build debug APK
+        env:
+          ANDROID_USER_HOME: ${{ runner.temp }}/pebble-android
         run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify Pebble signing certificate
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          expected=05b60c19331d8dbdcdadb39df62e566b6a4e9894b5fa69d4881b93677e708a59
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" |
+            grep -Fx "Signer #1 certificate SHA-256 digest: $expected"
 
       - name: Upload APK
         uses: actions/upload-artifact@v6
