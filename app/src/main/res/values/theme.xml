@@ -1,0 +1,12 @@
+<resources>
+    <style name="Pebble" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ink</item>
+        <item name="colorOnPrimary">@color/paper</item>
+        <item name="colorPrimaryContainer">@color/mint</item>
+        <item name="colorOnPrimaryContainer">@color/deep</item>
+    </style>
+    <color name="ink">#166754</color>
+    <color name="paper">#FFFFFF</color>
+    <color name="mint">#C0F3DE</color>
+    <color name="deep">#00382B</color>
+</resources>
